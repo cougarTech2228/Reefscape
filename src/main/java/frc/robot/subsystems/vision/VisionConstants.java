@@ -25,20 +25,13 @@ public class VisionConstants {
     // Camera names, must match names configured on coprocessor
     public static String camera1Name = "camera_1";
     public static String camera2Name = "camera_2";
-    public static String camera3Name = "camera_3";
-    public static String camera4Name = "camera_4";
 
     // Robot to camera transforms
     // (Not used by Limelight, configure in web UI instead)
     public static Transform3d robotToCamera1 = new Transform3d(
-            0.3762, 0.2750, 0.2286, new Rotation3d(0.0, Math.toRadians(-45), Math.toRadians(-35)));
+            0.28, -0.145, 0.26, new Rotation3d(0.0, Math.toRadians(-35), 0.0));
     public static Transform3d robotToCamera2 = new Transform3d(
-            0.3762, -0.2838, 0.2159, new Rotation3d(0.0, Math.toRadians(-10), Math.toRadians(10)));
-    public static Transform3d robotToCamera3 = new Transform3d(
-            -0.3462, -0.2750, 0.14,
-            new Rotation3d(Math.toRadians(3), Math.toRadians(-50), Math.toRadians(-(35 + 180))));
-    public static Transform3d robotToCamera4 = new Transform3d(
-            -0.3462, 0.2838, 0.11, new Rotation3d(0.0, Math.toRadians(-10), Math.toRadians(10 + 180)));
+            -0.28, -0.18, 0.26, new Rotation3d(0.0, Math.toRadians(-35), Math.toRadians(180)));
 
     // Basic filtering thresholds
     public static double maxAmbiguity = 0.2;
@@ -54,8 +47,6 @@ public class VisionConstants {
     public static double[] cameraStdDevFactors = new double[] {
             1.0, // Camera 0
             1.0, // Camera 1
-            1.0, // Camera 2
-            1.0 // Camera 3
     };
 
     // Multipliers to apply for MegaTag 2 observations
