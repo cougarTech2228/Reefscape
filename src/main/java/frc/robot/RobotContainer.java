@@ -27,46 +27,18 @@ import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.InstantCommand;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import frc.robot.commands.DriveCommands;
-import frc.robot.commands.FireAlgaeCommand;
-import frc.robot.commands.FireCoralCommand;
-import frc.robot.commands.LoadAlgaeCommand;
-import frc.robot.commands.LoadCoralCommand;
-import frc.robot.commands.PlaceCoralCommand;
-import frc.robot.commands.PrepAlgaeCommand;
-import frc.robot.commands.pathplanner.LoadAlgaeAutoCommand;
-import frc.robot.commands.pathplanner.PrepLoadAlgaeCommand;
-import frc.robot.commands.pathplanner.PrepPlaceCoralCommand;
-import frc.robot.commands.pathplanner.PrepProcessorCommand;
 import frc.robot.generated.TunerConstants;
-import frc.robot.subsystems.algaeAcquirer.AlgaeAcquirer;
-import frc.robot.subsystems.algaeAcquirer.AlgaeAcquirerIO;
-import frc.robot.subsystems.algaeAcquirer.AlgaeAcquirerIONeo;
-import frc.robot.subsystems.algaeAcquirer.AlgaeAcquirerIOSim;
-import frc.robot.subsystems.coralCone.CoralCone;
-import frc.robot.subsystems.coralCone.CoralConeIO;
-import frc.robot.subsystems.coralCone.CoralConeIONeo;
-import frc.robot.subsystems.coralCone.CoralConeIOSim;
 import frc.robot.subsystems.drive.Drive;
 import frc.robot.subsystems.drive.GyroIO;
 import frc.robot.subsystems.drive.GyroIOPigeon2;
 import frc.robot.subsystems.drive.ModuleIO;
 import frc.robot.subsystems.drive.ModuleIOSim;
 import frc.robot.subsystems.drive.ModuleIOTalonFX;
-import frc.robot.subsystems.elevator.Elevator;
-import frc.robot.subsystems.elevator.ElevatorIO;
-import frc.robot.subsystems.elevator.ElevatorIOSim;
-import frc.robot.subsystems.elevator.ElevatorIOTalonFX;
-import frc.robot.subsystems.climber.Climber;
-import frc.robot.subsystems.climber.ClimberIO;
-import frc.robot.subsystems.climber.ClimberIOTalonFX;
-import frc.robot.subsystems.operatorui.OperatorUI;
 import frc.robot.subsystems.vision.Vision;
 import frc.robot.subsystems.vision.VisionIO;
 import frc.robot.subsystems.vision.VisionIOPhotonVision;
 import frc.robot.subsystems.vision.VisionIOPhotonVisionSim;
 import frc.robot.util.Enums.*;
-import frc.robot.commands.BargeCommand;
-import frc.robot.commands.CollapseCommand;
 
 import org.littletonrobotics.junction.AutoLogOutput;
 import org.littletonrobotics.junction.networktables.LoggedDashboardChooser;
@@ -86,16 +58,10 @@ import com.pathplanner.lib.auto.NamedCommands;
 public class RobotContainer {
     // Subsystems
     private final Drive drive;
-    private final Elevator elevator;
-    private final CoralCone coralCone;
-    private final AlgaeAcquirer algaeAcquirer;
-    private final Climber climber;
 
     @SuppressWarnings("unused")
     private final Vision vision;
 
-    @SuppressWarnings("unused")
-    private final OperatorUI operatorUI;
 
     // Controller
     private final CommandXboxController driverController = new CommandXboxController(0);
@@ -146,11 +112,7 @@ public class RobotContainer {
                         new VisionIOPhotonVision(camera2Name, robotToCamera2),
                         new VisionIOPhotonVision(camera3Name, robotToCamera3),
                         new VisionIOPhotonVision(camera4Name, robotToCamera4));
-                
-                algaeAcquirer = new AlgaeAcquirer(new AlgaeAcquirerIONeo());
-                coralCone = new CoralCone(new CoralConeIONeo());
-                climber = new Climber(new ClimberIOTalonFX());
-                elevator = new Elevator(new ElevatorIOTalonFX());
+
                 break;
 
             case SIM:
@@ -166,11 +128,7 @@ public class RobotContainer {
                         drive::addVisionMeasurement,
                         new VisionIOPhotonVisionSim(camera1Name, robotToCamera1,
                                 drive::getPose));
-                
-                algaeAcquirer = new AlgaeAcquirer(new AlgaeAcquirerIOSim());
-                coralCone = new CoralCone(new CoralConeIOSim());
-                climber = new Climber(new ClimberIOTalonFX());
-                elevator = new Elevator(new ElevatorIOSim());
+
                 break;
 
             default:
@@ -187,56 +145,16 @@ public class RobotContainer {
                         new ModuleIO() {
                         });
                 vision = new Vision(drive::addVisionMeasurement, new VisionIO() {});
-                elevator = new Elevator(new ElevatorIO() {});
-                algaeAcquirer = new AlgaeAcquirer(new AlgaeAcquirerIO() {});
-                coralCone = new CoralCone(new CoralConeIO() {});
-                climber = new Climber(new ClimberIO() {});
+
         }
 
-        Command fireCoralCommand = new FireCoralCommand(coralCone, false);
-        Command fireAlgaeCommand = new FireAlgaeCommand(algaeAcquirer);
-        Command loadCoralCommand = new LoadCoralCommand(elevator, algaeAcquirer, coralCone);
-        Command highAlgaeCommand = new LoadAlgaeCommand(true, AlgaeHeight.REEF_HIGH, elevator, algaeAcquirer, coralCone);
-        Command lowAlgaeCommand = new LoadAlgaeCommand(true, AlgaeHeight.REEF_LOW, elevator, algaeAcquirer, coralCone);
-        Command algaeAndCoralCommand = new PrepPlaceCoralCommand(true, ReefSegment.Segment_2, ReefLocation.L3_R, elevator, algaeAcquirer, coralCone);
-        Command prepBargeCommand = new BargeCommand(elevator, algaeAcquirer, coralCone);
-        Command prepProcessorCommand = new PrepProcessorCommand(elevator, algaeAcquirer, coralCone);
+      
 
-        Command collapseCommand = new CollapseCommand(elevator, algaeAcquirer, coralCone, Elevator.Position.CORAL_LOAD);
-
-        Command prepL1CoralCommand = new PrepPlaceCoralCommand(ReefSegment.Segment_1, ReefLocation.L1, elevator,
-                algaeAcquirer, coralCone);
-        Command prepL2CoralCommand = new PrepPlaceCoralCommand(ReefSegment.Segment_1, ReefLocation.L2_L,
-                elevator,
-                algaeAcquirer, coralCone);
-        Command prepL3CoralCommand = new PrepPlaceCoralCommand(ReefSegment.Segment_1, ReefLocation.L3_L,
-                elevator,
-                algaeAcquirer, coralCone);
-        Command prepL4CoralCommand = new PrepPlaceCoralCommand(ReefSegment.Segment_1, ReefLocation.L4_L,
-                elevator,
-                algaeAcquirer, coralCone);
-
-        NamedCommands.registerCommand("fireCoral", fireCoralCommand);
-        NamedCommands.registerCommand("fireAlgae", fireAlgaeCommand);
-        NamedCommands.registerCommand("loadCoral", loadCoralCommand);
-        NamedCommands.registerCommand("highAlgae", highAlgaeCommand);
-        NamedCommands.registerCommand("lowAlgae", lowAlgaeCommand);
-        NamedCommands.registerCommand("prepBarge", prepBargeCommand);
-        NamedCommands.registerCommand("prepProcessor", prepProcessorCommand);
-        NamedCommands.registerCommand("collapse", collapseCommand);
-        NamedCommands.registerCommand("prepL1Coral", prepL1CoralCommand);
-        NamedCommands.registerCommand("prepL2Coral", prepL2CoralCommand);
-        NamedCommands.registerCommand("prepL3Coral", prepL3CoralCommand);
-        NamedCommands.registerCommand("prepL4Coral", prepL4CoralCommand);
-        NamedCommands.registerCommand("lowAlgae", lowAlgaeCommand);
-        NamedCommands.registerCommand("algaeAndCoral", algaeAndCoralCommand);
-        
         
 
         // Set up auto routines
         autoChooser = new LoggedDashboardChooser<>("Auto Choices", AutoBuilder.buildAutoChooser());
 
-        operatorUI = new OperatorUI(elevator, algaeAcquirer, coralCone, drive, climber);
 
         // // Set up SysId routines
         // autoChooser.addOption(
@@ -365,29 +283,7 @@ public class RobotContainer {
         return autoChooser.get();
     }
 
-    public void calculateMaxAcceleration() {
-        if (!drive.isAutoDriving()) {
-            double percentage = elevator.getCurrentHeightPercentage();
-            // we need a minimum level of acceleration
-            double minimumPercentage = 0.1;
-            if (percentage < minimumPercentage) {
-                percentage = minimumPercentage;
-            }
-
-            double value = Math.min(percentage, driverOverridePercentage);
-            if (Math.abs(currentPercentage - value) > 0.05) {
-                currentPercentage = value;
-                drive.setAccelerationPercentage(value);
-            }
-        } else {
-            if (currentPercentage != 1) {
-                currentPercentage = 1;
-                drive.setAccelerationPercentage(currentPercentage);
-            }
-        }
-    }
-
+    
     public void teleopInit() {
-        coralCone.teleopInit();
     }
 }
