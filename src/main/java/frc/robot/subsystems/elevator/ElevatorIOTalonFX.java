@@ -15,6 +15,7 @@ package frc.robot.subsystems.elevator;
 
 import static frc.robot.subsystems.elevator.ElevatorConstants.*;
 import com.ctre.phoenix6.BaseStatusSignal;
+import com.ctre.phoenix6.CANBus;
 import com.ctre.phoenix6.StatusSignal;
 import com.ctre.phoenix6.configs.HardwareLimitSwitchConfigs;
 import com.ctre.phoenix6.configs.MotionMagicConfigs;
@@ -35,7 +36,7 @@ import frc.robot.subsystems.elevator.Elevator.Position;
 import static edu.wpi.first.units.Units.RotationsPerSecond;
 
 public class ElevatorIOTalonFX implements ElevatorIO {
-    protected final TalonFX elevatorA = new TalonFX(elevatorACanID, "canivore");
+    protected final TalonFX elevatorA = new TalonFX(elevatorACanID, new CANBus("canivore"));
     // protected final TalonFX elevatorB = new TalonFX(elevatorBCanID, "canivore");
 
     private final StatusSignal<Angle> positionRotA = elevatorA.getPosition();

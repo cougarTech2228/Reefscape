@@ -12,7 +12,6 @@ import com.revrobotics.spark.config.SparkMaxConfig;
 import frc.robot.Constants;
 import frc.robot.subsystems.algaeAcquirer.AlgaeAcquirer.FlywheelState;
 import frc.robot.subsystems.algaeAcquirer.AlgaeAcquirer.Position;
-import frc.robot.subsystems.algaeAcquirer.AlgaeAcquirerConstants.FlyMode;
 
 import static frc.robot.subsystems.algaeAcquirer.AlgaeAcquirerConstants.*;
 

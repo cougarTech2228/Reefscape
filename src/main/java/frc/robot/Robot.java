@@ -110,7 +110,7 @@ public class Robot extends LoggedRobot {
   @Override
   public void robotInit() {
     // as per https://pathplanner.dev/pplib-follow-a-single-path.html#java-warmup
-    FollowPathCommand.warmupCommand().schedule();
+    CommandScheduler.getInstance().schedule(FollowPathCommand.warmupCommand());
   }
 
   /** This function is called periodically during all modes. */
@@ -151,7 +151,7 @@ public class Robot extends LoggedRobot {
 
     // schedule the autonomous command (example)
     if (autonomousCommand != null) {
-      autonomousCommand.schedule();
+      CommandScheduler.getInstance().schedule(autonomousCommand);
     }
   }
 

@@ -4,7 +4,6 @@ import org.littletonrobotics.junction.AutoLog;
 
 import frc.robot.subsystems.algaeAcquirer.AlgaeAcquirer.FlywheelState;
 import frc.robot.subsystems.algaeAcquirer.AlgaeAcquirer.Position;
-import frc.robot.subsystems.algaeAcquirer.AlgaeAcquirerConstants.FlyMode;
 
 public interface AlgaeAcquirerIO {
     @AutoLog

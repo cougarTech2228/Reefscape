@@ -1,6 +1,7 @@
 package frc.robot.subsystems.climber;
 
 import com.ctre.phoenix6.BaseStatusSignal;
+import com.ctre.phoenix6.CANBus;
 import com.ctre.phoenix6.StatusSignal;
 import com.ctre.phoenix6.hardware.TalonFX;
 
@@ -15,7 +16,7 @@ import frc.robot.subsystems.climber.Climber.ClimberPosition;
 import frc.robot.subsystems.climber.Climber.ServoLockPosition;
 
 public class ClimberIOTalonFX implements ClimberIO {
-    protected final TalonFX climberMotor = new TalonFX(Constants.climberFalconCanID, "canivore");
+    protected final TalonFX climberMotor = new TalonFX(Constants.climberFalconCanID, new CANBus("canivore"));
     protected final Servo servoLockMotor = new Servo(0);
 
     protected final DutyCycleEncoder mClimberMotorEncoder = new DutyCycleEncoder(Constants.kClimberAngleEncoderDIO);
