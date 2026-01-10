@@ -4,7 +4,7 @@ import com.revrobotics.spark.SparkBase.ControlType;
 import com.revrobotics.spark.SparkLowLevel.MotorType;
 import com.revrobotics.spark.SparkMax;
 import com.revrobotics.spark.config.ClosedLoopConfig;
-import com.revrobotics.spark.config.ClosedLoopConfig.FeedbackSensor;
+import com.revrobotics.spark.FeedbackSensor;
 import com.revrobotics.spark.config.MAXMotionConfig.MAXMotionPositionMode;
 import com.revrobotics.spark.config.SparkBaseConfig.IdleMode;
 
@@ -29,11 +29,11 @@ public class CoralConeIONeo implements CoralConeIO {
 
         ClosedLoopConfig closedLoopConfig = new ClosedLoopConfig();
         closedLoopConfig.maxMotion.maxAcceleration(2000);
-        closedLoopConfig.maxMotion.maxVelocity(600);
+        closedLoopConfig.maxMotion.cruiseVelocity(600);
         closedLoopConfig.maxMotion.positionMode(MAXMotionPositionMode.kMAXMotionTrapezoidal);
-        closedLoopConfig.maxMotion.allowedClosedLoopError(CoralConeConstants.closedLoopAngleAllowedError);
+        closedLoopConfig.maxMotion.allowedProfileError(CoralConeConstants.closedLoopAngleAllowedError);
         closedLoopConfig.feedbackSensor(FeedbackSensor.kAbsoluteEncoder);
-        closedLoopConfig.pidf(0.2, 0, 0, 0);
+        closedLoopConfig.pid(0.2, 0, 0);
 
         angleMotorConfig.absoluteEncoder.setSparkMaxDataPortConfig();
         angleMotorConfig
@@ -41,12 +41,12 @@ public class CoralConeIONeo implements CoralConeIO {
                 .smartCurrentLimit(20)
                 .apply(closedLoopConfig);
 
-        angleMotor.configure(angleMotorConfig, null, null);
+        angleMotor.configure(angleMotorConfig, (com.revrobotics.ResetMode)null, (com.revrobotics.PersistMode)null);
 
         wheelMotorConfig
                 .idleMode(IdleMode.kBrake)
                 .smartCurrentLimit(20);
-        wheelMotor.configure(wheelMotorConfig, null, null);
+        wheelMotor.configure(wheelMotorConfig, (com.revrobotics.ResetMode)null, (com.revrobotics.PersistMode)null);
 
     }
 
@@ -91,7 +91,7 @@ public class CoralConeIONeo implements CoralConeIO {
                 currentAngleSetPoint = CoralConeConstants.L4Angle;
                 break;
         }
-        angleMotor.getClosedLoopController().setReference(currentAngleSetPoint, ControlType.kMAXMotionPositionControl);
+        angleMotor.getClosedLoopController().setSetpoint(currentAngleSetPoint, ControlType.kMAXMotionPositionControl);
     }
 
     public void setWheel(WheelState state) {
@@ -121,6 +121,6 @@ public class CoralConeIONeo implements CoralConeIO {
     @Override
     public void setManualPosition(double position) {
         currentAngleSetPoint = position;
-        angleMotor.getClosedLoopController().setReference(currentAngleSetPoint, ControlType.kMAXMotionPositionControl);
+        angleMotor.getClosedLoopController().setSetpoint(currentAngleSetPoint, ControlType.kMAXMotionPositionControl);
     }
 }

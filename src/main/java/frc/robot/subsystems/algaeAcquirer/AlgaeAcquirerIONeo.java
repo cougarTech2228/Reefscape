@@ -5,7 +5,7 @@ import com.revrobotics.spark.SparkLowLevel.MotorType;
 
 import com.revrobotics.spark.SparkMax;
 import com.revrobotics.spark.config.ClosedLoopConfig;
-import com.revrobotics.spark.config.ClosedLoopConfig.FeedbackSensor;
+import com.revrobotics.spark.FeedbackSensor;
 import com.revrobotics.spark.config.MAXMotionConfig.MAXMotionPositionMode;
 import com.revrobotics.spark.config.SparkBaseConfig.IdleMode;
 import com.revrobotics.spark.config.SparkMaxConfig;
@@ -28,35 +28,35 @@ public class AlgaeAcquirerIONeo implements AlgaeAcquirerIO {
     public AlgaeAcquirerIONeo() {
         ClosedLoopConfig angleClosedLoopConfig = new ClosedLoopConfig();
         angleClosedLoopConfig.maxMotion.maxAcceleration(2000);
-        angleClosedLoopConfig.maxMotion.maxVelocity(600);
+        angleClosedLoopConfig.maxMotion.cruiseVelocity(600);
         angleClosedLoopConfig.maxMotion.positionMode(MAXMotionPositionMode.kMAXMotionTrapezoidal);
-        angleClosedLoopConfig.maxMotion.allowedClosedLoopError(AlgaeAcquirerConstants.closedLoopAngleAllowedError);
+        angleClosedLoopConfig.maxMotion.allowedProfileError(AlgaeAcquirerConstants.closedLoopAngleAllowedError);
         angleClosedLoopConfig.feedbackSensor(FeedbackSensor.kAbsoluteEncoder);
-        angleClosedLoopConfig.pidf(0.4, 0, 0, 0);
+        angleClosedLoopConfig.pid(0.4, 0, 0);
 
         ClosedLoopConfig flyClosedLoopConfig = new ClosedLoopConfig();
         flyClosedLoopConfig.maxMotion.maxAcceleration(2000);
-        flyClosedLoopConfig.maxMotion.maxVelocity(600);
+        flyClosedLoopConfig.maxMotion.cruiseVelocity(600);
         flyClosedLoopConfig.maxMotion.positionMode(MAXMotionPositionMode.kMAXMotionTrapezoidal);
-        flyClosedLoopConfig.maxMotion.allowedClosedLoopError(AlgaeAcquirerConstants.closedLoopAngleAllowedError);
+        flyClosedLoopConfig.maxMotion.allowedProfileError(AlgaeAcquirerConstants.closedLoopAngleAllowedError);
         flyClosedLoopConfig.feedbackSensor(FeedbackSensor.kPrimaryEncoder);
-        flyClosedLoopConfig.pidf(0.2, 0, 0, 0);
+        flyClosedLoopConfig.pid(0.2, 0, 0);
 
         angleMotorConfig.absoluteEncoder.setSparkMaxDataPortConfig();
         angleMotorConfig
             .idleMode(IdleMode.kBrake)
             .smartCurrentLimit(20)
             .apply(angleClosedLoopConfig);
-        algaeAngleMotor.configure(angleMotorConfig, null, null);
+        algaeAngleMotor.configure(angleMotorConfig, (com.revrobotics.ResetMode)null, (com.revrobotics.PersistMode)null);
 
         flywheelConfig
             .idleMode(IdleMode.kCoast)
             .smartCurrentLimit(6)
             .apply(flyClosedLoopConfig);
 
-        rightFlyWheel.configure(flywheelConfig, null, null);
+        rightFlyWheel.configure(flywheelConfig, (com.revrobotics.ResetMode)null, (com.revrobotics.PersistMode)null);
         // leftFlyWheel.configure(flywheelConfig, null, null);
-        leftFlyWheel.configure(flywheelConfig.disableFollowerMode(), null, null);
+        leftFlyWheel.configure(flywheelConfig.disableFollowerMode(), (com.revrobotics.ResetMode)null, (com.revrobotics.PersistMode)null);
 
     }
 
@@ -113,8 +113,8 @@ public class AlgaeAcquirerIONeo implements AlgaeAcquirerIO {
                 setFlyVoltage(0);
             break;
             case HOLD:
-                rightFlyWheel.getClosedLoopController().setReference(rightFlyWheel.getEncoder().getPosition(), ControlType.kMAXMotionPositionControl);
-                leftFlyWheel.getClosedLoopController().setReference(leftFlyWheel.getEncoder().getPosition(), ControlType.kMAXMotionPositionControl);
+                rightFlyWheel.getClosedLoopController().setSetpoint(rightFlyWheel.getEncoder().getPosition(), ControlType.kMAXMotionPositionControl);
+                leftFlyWheel.getClosedLoopController().setSetpoint(leftFlyWheel.getEncoder().getPosition(), ControlType.kMAXMotionPositionControl);
                 break;
         }
     }
@@ -138,13 +138,13 @@ public class AlgaeAcquirerIONeo implements AlgaeAcquirerIO {
                 currentAngleSetPoint = AlgaeAcquirerConstants.processorShootAngle;
                 break;
         }
-        algaeAngleMotor.getClosedLoopController().setReference(currentAngleSetPoint, ControlType.kMAXMotionPositionControl);
+        algaeAngleMotor.getClosedLoopController().setSetpoint(currentAngleSetPoint, ControlType.kMAXMotionPositionControl);
     }
 
     @Override
     public void setManualPosition(double position) {
         currentAngleSetPoint = position;
-        algaeAngleMotor.getClosedLoopController().setReference(currentAngleSetPoint, ControlType.kMAXMotionPositionControl);
+        algaeAngleMotor.getClosedLoopController().setSetpoint(currentAngleSetPoint, ControlType.kMAXMotionPositionControl);
     }
 
     @Override
